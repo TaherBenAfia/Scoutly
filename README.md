@@ -1,118 +1,133 @@
-# Sport Management System
+# ⚽ Sports Scouting Web Platform
 
-## Table of Contents
-- [Overview](#overview)
-- [Features](#features)
-- [Installation](#installation)
-  - [Prerequisites](#prerequisites)
-  - [Steps](#steps)
-- [Screenshots](#screenshots)
-- [Contributing](#contributing)
-- [License](#license)
+## 📌 Overview
+This project is a sports scouting web platform built with Python and Django.  
+It allows users to explore structured sports performance data, player statistics, and scouting insights through a simple web interface.
 
-## Overview
+The platform is designed to run locally with minimal setup and focuses on fast data visualization and scouting workflow simplicity.
 
-The Sport Management System is a web application built with Django, designed to streamline and simplify the management of sports-related activities. It provides a comprehensive platform for managing teams, players, fixtures, and other essential aspects of sports administration.
+---
 
-## Features
+## 🚀 Quick Start
 
-- **User Authentication:** Secure user authentication system to ensure that only authorized users can access and modify data.
+### 1️⃣ Clone the repository
+```bash
+git clone <your-repo-url>
+cd <project-folder>
+```
 
-- **Team Management:** Create, update, and delete teams. Assign players to teams and manage team details.
+### 2️⃣ Install dependencies
+```bash
+pip install -r requirements.txt
+```
 
-- **Player Management:** Maintain a database of players, including personal information, skill levels, and performance statistics.
+### 3️⃣ Run the server
+```bash
+python manage.py runserver <port>
+```
 
-- **Fixture Management:** Schedule and manage fixtures for different sports, including date, time, and venue details.
+Example:
+```bash
+python manage.py runserver 8000
+```
 
-- **Results Tracking:** Record and display match results, allowing users to keep track of team performances.
+Then open:
+```
+http://127.0.0.1:8000/
+```
 
-- **Statistics and Analytics:** Generate and view statistical insights, such as player performance metrics, team standings, and more.
+---
 
-- **Admin Dashboard:** An intuitive admin dashboard for administrators to manage users, teams, and overall system settings.
+## 🧠 Features
+- Player scouting dashboard
+- Performance metrics visualization
+- Search and filtering system
+- Data ingestion pipeline
+- Admin panel for data management
+- Scouting report generation
 
-## Installation
+---
 
-### Prerequisites
+## 🛠 Tech Stack
+- Python
+- Django
+- SQLite / PostgreSQL (optional)
+- HTML / CSS / JS (Frontend)
+- Data ingestion via automated scripts
 
-- Python 3.x
-- Django 3.x
-- Django REST Framework 3.x
-- Pillow 8.x
+---
 
-### Steps
+## 📊 Data Sources
+This project is designed to work with:
+- Public datasets
+- Licensed data providers
+- User-provided datasets
+- Official APIs (where available)
 
-1. Clone the repository:
+⚠️ The project does **not include proprietary or restricted datasets**.
 
-    ```bash
-    https://github.com/Alibakhshov/UCA-Sport-Management-System.git
-    cd sport-management-system
-    ```
+Users are responsible for ensuring they have the right to use any data they import.
 
-2. Create a virtual environment:
+---
 
-    ```bash
-    python -m venv venv
-    ```
+## 🤖 Data Collection
+The project can integrate data ingestion scripts for:
+- Public web data extraction
+- API data ingestion
+- Dataset imports (CSV / JSON)
 
-3. Activate the virtual environment:
+Always respect:
+- Website Terms of Service
+- Copyright laws
+- Data licensing agreements
+- Robots.txt policies
 
-    - On Windows:
+---
 
-        ```bash
-        venv\Scripts\activate
-        ```
+## 🔐 Legal & Compliance
+By using this project, you agree that:
+- You will only use data you are legally allowed to use
+- You will respect intellectual property rights
+- You will comply with local and international data laws
 
-    - On Unix or MacOS:
+---
 
-        ```bash
-        source venv/bin/activate
-        ```
+## 📂 Project Structure
+```
+project/
+│
+├── app/
+├── templates/
+├── static/
+├── data_pipeline/
+├── manage.py
+└── requirements.txt
+```
 
-4. Install dependencies:
+---
 
-    ```bash
-    pip install -r requirements.txt
-    ```
+## 🧪 Development Mode
+Django development server is intended for local testing only.
 
-5. Apply database migrations:
+For production deployment, use:
+- Gunicorn / uWSGI
+- Nginx / Apache
+- Proper database setup
 
-    ```bash
-    python manage.py migrate
-    ```
+---
 
-6. Run the development server:
+## 📈 Future Improvements
+- AI-based scouting recommendations
+- Player similarity search
+- Match video tagging integration
+- Advanced analytics dashboards
 
-    ```bash
-    python manage.py runserver
-    ```
+---
 
-7. Open your browser and navigate to [http://localhost:8000](http://localhost:8000) to access the Sport Management System.
+## 👨‍💻 Author
+Sports Scouting Platform – Research / Educational / Development Use
 
-## Screenshots
+---
 
-Include screenshots here to showcase the user interface and features of your Sport Management System. 
-
-![Screenshot 1](screenshots/1.png)
-
-![Screenshot 2](screenshots/2.png)  
-
-![Screenshot 3](screenshots/3.png)
-
-![Screenshot 4](screenshots/4.png)
-
-![Screenshot 5](screenshots/5.png)
-
-![Screenshot 6](screenshots/6.png)
-
-![Screenshot 7](screenshots/7.png)
-
-
-<!-- Add more screenshots as needed -->
-
-## Contributing
-
-If you'd like to contribute to the project, please follow the guidelines in [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## 📜 License
+Specify your license here (MIT, Apache 2.0, etc).

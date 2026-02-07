@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{% include '_partials/sidebar.html' %}
+{% include '_partials/header_main.html' %}
+
+<a href="{% url 'choose_position' %}" class="btn btn-outline-secondary mb-3">
+  &larr; Choose Another Position
+</a>
+<div class="main main-app p-3 p-lg-4" style="background: var(--main-bg, #f8f9fa);">
+  <!-- Summary Header -->
+  <div class="row mb-4">
+    <div class="col-md-2">
+      <div class="card shadow-sm rounded text-center py-3">
+        <h6 class="mb-1 fw-bold text-dark">Total Players</h6>
+        <div class="fs-3 text-primary fw-bold">{{ total_players }}</div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card shadow-sm rounded text-center py-3">
+        <h6 class="mb-1 fw-bold text-dark">Total Goals</h6>
+        <div class="fs-3 text-success fw-bold">{{ total_goals }}</div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card shadow-sm rounded text-center py-3">
+        <h6 class="mb-1 fw-bold text-dark">Total Assists</h6>
+        <div class="fs-3 text-info fw-bold">{{ total_assists }}</div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card shadow-sm rounded text-center py-3">
+        <h6 class="mb-1 fw-bold text-dark">Average Rating</h6>
+        <div class="fs-3 text-warning fw-bold">{{ avg_rating|floatformat:2 }}</div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card shadow-sm rounded text-center py-3">
+        <h6 class="mb-1 fw-bold text-dark">Top Team</h6>
+        <div class="fs-3 text-success fw-bold">{{ top_teams.0 }}</div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card shadow-sm rounded text-center py-3">
+        <h6 class="mb-1 fw-bold text-dark">Top Scorer</h6>
+        <div class="fs-3 text-danger fw-bold">
+          {% if top_scorers_labels %}
+            {{ top_scorers_labels.0 }}
+          {% else %}
+            N/A
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Filter Dropdown -->
+  <div class="mb-4">
+    <label for="teamFilter" class="form-label fw-bold text-dark">Filter by Team:</label>
+    <select id="teamFilter" class="form-select" style="max-width:300px;">
+      <option value="">All Teams</option>
+      {% for team in top_teams %}
+        <option value="{{ team }}">{{ team }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="row g-4">
+    <!-- Radar Chart for Top Player -->
+    <div class="col-xl-6">
+      <div class="card shadow-sm rounded">
+        <div class="card-header bg-white border-bottom-0">
+          <h6 class="card-title fw-bold text-dark">Top Player Profile (Radar)</h6>
+        </div>
+        <div class="card-body">
+          <canvas id="topPlayerRadar" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+    <!-- Horizontal Bar Chart for Top Scorers -->
+    <div class="col-xl-6">
+      <div class="card shadow-sm rounded">
+        <div class="card-header bg-white border-bottom-0">
+          <h6 class="card-title fw-bold text-dark">Top Scorers (Goals)</h6>
+        </div>
+        <div class="card-body">
+          <canvas id="topScorersBar" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+    <!-- Stacked Bar Chart for Team Goals/Assists -->
+    <div class="col-xl-12">
+      <div class="card shadow-sm rounded">
+        <div class="card-header bg-white border-bottom-0">
+          <h6 class="card-title fw-bold text-dark">Team Goals & Assists (Stacked)</h6>
+        </div>
+        <div class="card-body">
+          <canvas id="teamStackedBar" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Players Table -->
+  <div class="card shadow-sm rounded mt-4">
+    <div class="card-header bg-white border-bottom-0">
+      <h6 class="card-title fw-bold text-dark">Top Players – Detailed Stats</h6>
+    </div>
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="fw-bold text-dark">Player Name</th>
+              <th class="fw-bold text-dark">Team</th>
+              <th class="fw-bold text-dark">Goals (2025)</th>
+              <th class="fw-bold text-dark">Assists (2025)</th>
+              <th class="fw-bold text-dark">Rating Points</th>
+            </tr>
+          </thead>
+          <tbody id="playersTableBody">
+            {% for player in top_players %}
+            <tr data-team="{{ player.2025_team_name }}">
+              <td>
+                <a href="{% url 'player_profile' player.player_name %}" class="fw-bold text-primary fs-5" style="text-decoration:underline;">
+                  {{ player.player_name }}
+                </a>
+              </td>
+              <td class="fw-bold text-dark">{{ player.2025_team_name }}</td>
+              <td class="fw-bold text-success">{{ player.2025_goals }}</td>
+              <td class="fw-bold text-info">{{ player.2025_assists }}</td>
+              <td class="fw-bold text-warning">{{ player.rating_points }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_data_points|json_script:"chart-data-points" }}
+{{ avg_points_per_sport|json_script:"avg-sport-data" }}
+{{ top_scorers_labels|json_script:"top-scorers-labels" }}
+{{ top_scorers_data|json_script:"top-scorers-data" }}
+{{ top_teams|json_script:"top-teams" }}
+{{ top_teams_goals|json_script:"top-teams-goals" }}
+{{ all_players|json_script:"all-players" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // All players data for filtering
+  const allPlayers = JSON.parse(document.getElementById('all-players').textContent);
+
+  function getFilteredData(team) {
+    let filtered = team ? allPlayers.filter(p => p['2025_team_name'] === team) : allPlayers;
+    let topPlayers = [...filtered].sort((a, b) => b.rating_points - a.rating_points).slice(0, 10);
+    let chartLabels = topPlayers.map(p => p.player_name);
+    let chartDataPoints = topPlayers.map(p => p.rating_points);
+    let topScorers = filtered.filter(p => p['2025_goals'] > 0)
+      .sort((a, b) => b['2025_goals'] - a['2025_goals']).slice(0, 10);
+    let topScorersLabels = topScorers.map(p => p.player_name);
+    let topScorersData = topScorers.map(p => p['2025_goals']);
+    let teamGoals = {};
+    let teamAssists = {};
+    filtered.forEach(p => {
+      teamGoals[p['2025_team_name']] = (teamGoals[p['2025_team_name']] || 0) + p['2025_goals'];
+      teamAssists[p['2025_team_name']] = (teamAssists[p['2025_team_name']] || 0) + p['2025_assists'];
+    });
+    let topTeamsArr = Object.entries(teamGoals)
+      .sort((a, b) => b[1] - a[1]).slice(0, 10);
+    let topTeams = topTeamsArr.map(x => x[0]);
+    let topTeamsGoals = topTeamsArr.map(x => x[1]);
+    let topTeamsAssists = topTeams.map(team => teamAssists[team] || 0);
+    let posStats = {};
+    filtered.forEach(p => {
+      if (!posStats[p['2025_position']]) posStats[p['2025_position']] = [];
+      posStats[p['2025_position']].push(p.rating_points);
+    });
+    let avgPointsPerSport = Object.entries(posStats).map(([sport, arr]) => ({
+      sport,
+      avg_rating: +(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)
+    }));
+    return {
+      chartLabels, chartDataPoints,
+      topScorersLabels, topScorersData,
+      topTeams, topTeamsGoals, topTeamsAssists,
+      avgPointsPerSport,
+      topPlayers
+    };
+  }
+
+  let { chartLabels, chartDataPoints, topScorersLabels, topScorersData, topTeams, topTeamsGoals, topTeamsAssists, avgPointsPerSport, topPlayers } = getFilteredData('');
+
+  // Radar Chart for Top Player
+  const radarCtx = document.getElementById('topPlayerRadar').getContext('2d');
+  let radarData = {
+    labels: ['Goals', 'Assists', 'Rating Points'],
+    datasets: [{
+      label: topPlayers.length ? topPlayers[0].player_name : 'No Data',
+      data: topPlayers.length ? [topPlayers[0]['2025_goals'], topPlayers[0]['2025_assists'], topPlayers[0]['rating_points']] : [0,0,0],
+      backgroundColor: 'rgba(54,162,235,0.2)',
+      borderColor: 'rgba(54,162,235,1)',
+      pointBackgroundColor: 'rgba(54,162,235,1)'
+    }]
+  };
+  const radarChart = new Chart(radarCtx, {
+    type: 'radar',
+    data: radarData,
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: 'Top Player Profile', font: { size: 18, weight: 'bold' } }
+      },
+      scales: {
+        r: {
+          angleLines: { display: true },
+          suggestedMin: 0
+        }
+      }
+    }
+  });
+
+  // Horizontal Bar Chart for Top Scorers
+  const barCtx = document.getElementById('topScorersBar').getContext('2d');
+  const topScorersBar = new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: topScorersLabels,
+      datasets: [{
+        label: 'Goals',
+        data: topScorersData,
+        backgroundColor: 'rgba(255,99,132,0.7)',
+        borderRadius: 10
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: 'Top Scorers (Goals)', font: { size: 18, weight: 'bold' } }
+      },
+      scales: {
+        x: { beginAtZero: true }
+      }
+    }
+  });
+
+  // Stacked Bar Chart for Team Goals/Assists
+  const teamBarCtx = document.getElementById('teamStackedBar').getContext('2d');
+  const teamStackedBar = new Chart(teamBarCtx, {
+    type: 'bar',
+    data: {
+      labels: topTeams,
+      datasets: [
+        {
+          label: 'Goals',
+          data: topTeamsGoals,
+          backgroundColor: 'rgba(54,162,235,0.7)',
+          borderRadius: 10
+        },
+        {
+          label: 'Assists',
+          data: topTeamsAssists,
+          backgroundColor: 'rgba(255,206,86,0.7)',
+          borderRadius: 10
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: true, position: 'top' },
+        title: { display: true, text: 'Team Goals & Assists', font: { size: 18, weight: 'bold' } }
+      },
+      scales: {
+        x: { stacked: true },
+        y: { stacked: true, beginAtZero: true }
+      }
+    }
+  });
+
+  // Team filter event
+  document.getElementById('teamFilter').addEventListener('change', function() {
+    const selectedTeam = this.value;
+    const rows = document.querySelectorAll('#playersTableBody tr');
+    rows.forEach(row => {
+      if (!selectedTeam || row.getAttribute('data-team') === selectedTeam) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+
+    let filtered = getFilteredData(selectedTeam);
+
+    // Update Radar Chart
+    radarChart.data.datasets[0].label = filtered.topPlayers.length ? filtered.topPlayers[0].player_name : 'No Data';
+    radarChart.data.datasets[0].data = filtered.topPlayers.length ? [filtered.topPlayers[0]['2025_goals'], filtered.topPlayers[0]['2025_assists'], filtered.topPlayers[0]['rating_points']] : [0,0,0];
+    radarChart.update();
+
+    // Update Top Scorers Bar
+    topScorersBar.data.labels = filtered.topScorersLabels;
+    topScorersBar.data.datasets[0].data = filtered.topScorersData;
+    topScorersBar.update();
+
+    // Update Team Stacked Bar
+    teamStackedBar.data.labels = filtered.topTeams;
+    teamStackedBar.data.datasets[0].data = filtered.topTeamsGoals;
+    teamStackedBar.data.datasets[1].data = filtered.topTeamsAssists;
+    teamStackedBar.update();
+  });
+</script>
+
+{% endblock %}

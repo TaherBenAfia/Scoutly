@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{% include '_partials/sidebar.html' %}
+{% include '_partials/header_main.html' %}
+
+<div class="main main-app p-3 p-lg-4" style="background: #f8f9fa;">
+  <div class="card shadow-sm rounded mx-auto" style="max-width: 500px;">
+    <div class="card-header bg-white border-bottom-0 text-center">
+      <h5 class="fw-bold mb-0">Choose Player Position</h5>
+    </div>
+    <div class="card-body">
+      <form method="get" action="{% url 'analytics' %}">
+        <div class="mb-3">
+          <label for="positionSelect" class="form-label fw-bold">Player Position:</label>
+          <select id="positionSelect" name="position" class="form-select">
+            <option value="">All Positions</option>
+            {% for pos in all_positions %}
+              <option value="{{ pos }}">{{ pos }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Show Analytics</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
